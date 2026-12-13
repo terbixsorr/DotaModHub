@@ -3,7 +3,12 @@ const path = require('path');
 const fs = require('fs');
 const https = require('https');
 const http = require('http');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
+const isLinux = process.platform === 'linux';
+function linuxSteamRoots() {
+  return ['.local/share/Steam', '.steam/steam', '.var/app/com.valvesoftware.Steam/data/Steam']
+    .map(dir => path.join(app.getPath('home'), dir));
+}
 
 // Enable unmuted media autoplay for audio/video previews
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -31,7 +36,7 @@ function createWindow() {
     minHeight: 700,
     backgroundColor: '#0c0e14',
     title: 'DotaMod Hub Desktop',
-    icon: path.join(__dirname, 'assets', 'ModHub_Avatar_Transparent.png'),
+    icon: path.join(__dirname, 'assets', 'modhub_avatar_transparent.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -598,6 +603,11 @@ function downloadWithRedirect(url, targetPath, maxRedirects = 5) {
 
 // Helper: Extract ZIP via tar or PowerShell
 function extractArchive(archivePath, extractDir) {
+  if (isLinux) {
+    return new Promise((resolve, reject) => {
+      execFile('bsdtar', ['-xf', archivePath, '-C', extractDir], error => error ? reject(error) : resolve());
+    });
+  }
   return new Promise((resolve) => {
     exec(`tar -xf "${archivePath}" -C "${extractDir}"`, (error) => {
       if (error) {
@@ -683,7 +693,14 @@ function extractAllFromVpk(vpkPath) {
 
 // IPC Handler: Locate Dota 2 Installation
 ipcMain.handle('dota:detect-path', async () => {
-  const commonPaths = [
+  const roots = new Set(isLinux ? linuxSteamRoots() : []);
+  for (const root of [...roots]) {
+    try {
+      const libraries = fs.readFileSync(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8');
+      for (const match of libraries.matchAll(/"path"\s+"([^"]+)"/g)) roots.add(match[1]);
+    } catch { /* Steam library list is optional. */ }
+  }
+  const commonPaths = isLinux ? [...roots].map(root => path.join(root, 'steamapps/common/dota 2 beta')) : [
     'C:\\Program Files (x86)\\Steam\\steamapps\\common\\dota 2 beta',
     'D:\\Steam\\steamapps\\common\\dota 2 beta',
     'D:\\SteamLibrary\\steamapps\\common\\dota 2 beta',
@@ -780,6 +797,7 @@ ipcMain.handle('dota:repair-vac', async (event, dotaPath) => {
 
 // Helper: Check if dota2.exe is running (files in game/dota_russian are locked during gameplay)
 function isDotaRunning() {
+  if (isLinux) return new Promise(resolve => execFile('pgrep', ['-u', String(process.getuid()), '-x', 'dota2'], err => resolve(!err)));
   return new Promise((resolve) => {
     exec('tasklist /FI "IMAGENAME eq dota2.exe" /NH', { timeout: 3000 }, (err, stdout) => {
       if (!err && stdout && stdout.toLowerCase().includes('dota2.exe')) {
@@ -1210,6 +1228,7 @@ ipcMain.handle('dota:check-status', async () => {
 
 // IPC Handler: Force close dota2.exe to release locked files
 ipcMain.handle('dota:close-game', async () => {
+  if (isLinux) return new Promise(resolve => execFile('pkill', ['-TERM', '-u', String(process.getuid()), '-x', 'dota2'], err => resolve({ success: !err })));
   return new Promise((resolve) => {
     exec('taskkill /F /IM dota2.exe', (err) => {
       resolve({ success: !err });
@@ -1705,6 +1724,7 @@ ipcMain.handle('dota:launch-game', async (event, dotaPath) => {
 
 // Steam Integration: Helper to find Steam install directory
 function findSteamDirectory() {
+  if (isLinux) return linuxSteamRoots().find(root => fs.existsSync(path.join(root, 'steamapps'))) || null;
   const commonPaths = [
     'C:\\Program Files (x86)\\Steam',
     'C:\\Program Files\\Steam',
@@ -2093,6 +2113,7 @@ const GITHUB_REPO_OWNER = 'terbixsorr';
 const GITHUB_REPO_NAME = 'DotaModHub';
 
 ipcMain.handle('update:check', async () => {
+  if (isLinux) return { success: false, message: 'На Arch Linux обновите пакет dotamodhub через pacman.' };
   return new Promise((resolve) => {
     const options = {
       hostname: 'api.github.com',
@@ -2149,6 +2170,7 @@ ipcMain.handle('update:check', async () => {
 });
 
 ipcMain.handle('update:download', async (event, downloadUrl) => {
+  if (isLinux) return { success: false, message: 'Используйте пакет Arch Linux.' };
   if (!downloadUrl) return { success: false, message: 'URL для загрузки не указан' };
   
   const tempDir = app.getPath('temp');
@@ -2212,6 +2234,7 @@ ipcMain.handle('update:download', async (event, downloadUrl) => {
 });
 
 ipcMain.handle('update:install', async (event, installerPath) => {
+  if (isLinux) return { success: false, message: 'Используйте пакет Arch Linux.' };
   if (!installerPath || !fs.existsSync(installerPath)) {
     return { success: false, message: 'Файл установщика не найден' };
   }

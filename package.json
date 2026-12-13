@@ -1,6 +1,6 @@
 {
   "name": "dotamod-desktop",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "DotaMod Hub v1.6.0 - Advanced Source 2 Skin Orchestrator & Asset Management System for Dota 2",
   "main": "main.js",
   "scripts": {

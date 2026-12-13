@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DotaModHub
+Exec=dotamodhub
+Icon=/usr/share/dotamodhub/icon.jpg
+Categories=Game;
+Terminal=false

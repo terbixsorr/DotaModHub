@@ -37,7 +37,7 @@
       <!-- Logo -->
       <a id="headerLogoBtn" href="javascript:void(0)" onclick="window.resetToAllMods(event)" class="flex items-center space-x-2.5 shrink-0 group select-none cursor-pointer active:scale-95 transition-transform" title="Вернуться ко всем модам">
         <div class="w-9 h-9 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
-          <img id="headerLogoIcon" src="assets/ModHub_Avatar_Transparent.png" alt="ModHub" class="brand-logo-icon w-full h-full object-contain filter drop-shadow(0 2px 8px rgba(88,101,242,0.35)) transition-all duration-300">
+          <img id="headerLogoIcon" src="assets/modhub_avatar_transparent.png" alt="ModHub" class="brand-logo-icon w-full h-full object-contain filter drop-shadow(0 2px 8px rgba(88,101,242,0.35)) transition-all duration-300">
         </div>
         <div class="flex items-baseline space-x-1.5">
           <span class="brand-font text-xl font-bold tracking-wider text-white">DOTA<span class="text-indigo-400">MOD</span></span>
@@ -127,7 +127,6 @@
           type="text" 
           id="mobileSearchInput"
           placeholder="Поиск по скину, герою, предмету..." 
-          oninput="handleSearchInput(this.value)"
           class="w-full bg-[#161a26] text-slate-200 placeholder-slate-500 pl-10 pr-9 py-2.5 rounded-2xl border border-white/5 text-xs focus:outline-none focus:border-indigo-500/50"
         >
         <button id="clearMobileSearchBtn" onclick="clearMainSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-[10px]" title="Очистить поиск">
@@ -1004,7 +1003,7 @@
               <h3 class="text-base font-bold text-white tracking-wide">Обновление DotaMod Hub</h3>
               <span id="targetModalVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">v1.7.0</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Текущая версия: <span id="currentModalVersionText" class="font-mono text-slate-300">v1.6.0</span></p>
+            <p class="text-xs text-slate-400 mt-0.5">Текущая версия: <span id="currentModalVersionText" class="font-mono text-slate-300">v1.6.1</span></p>
           </div>
         </div>
         <button onclick="closeUpdateModal()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-colors">

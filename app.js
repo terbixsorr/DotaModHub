@@ -3400,6 +3400,7 @@ window.resetFilters = function() {
 
 // Progressive Chunk Rendering & Infinite Scroll Config
 const MODS_PAGE_CHUNK = 36;
+const modTitleCollator = new Intl.Collator('ru', { sensitivity: 'base' });
 let currentDisplayedCount = MODS_PAGE_CHUNK;
 let infiniteScrollObserver = null;
 
@@ -3442,7 +3443,7 @@ function renderMods(resetCount = true) {
     if (!a.is_recently_added && b.is_recently_added) return 1;
     const titleA = a.title || '';
     const titleB = b.title || '';
-    return titleA.localeCompare(titleB, 'ru', { sensitivity: 'base' });
+    return modTitleCollator.compare(titleA, titleB);
   });
 
   currentFilteredMods = filtered;
@@ -6049,7 +6050,9 @@ window.initDesktopIntegration = async function() {
   // Live dynamic game process check
   if (typeof window.updateDotaStatusWidget === 'function') {
     window.updateDotaStatusWidget();
-    setInterval(window.updateDotaStatusWidget, 3500);
+    setInterval(() => {
+      if (!document.hidden) window.updateDotaStatusWidget();
+    }, 10000);
   }
 };
 
@@ -6891,7 +6894,7 @@ window.refreshInstalledModsBadge = async function(count = null) {
 // ==========================================
 // REAL AUTO-UPDATER SYSTEM (GitHub Releases Integration)
 // ==========================================
-const DEFAULT_INITIAL_VERSION = '1.6.0';
+const DEFAULT_INITIAL_VERSION = '1.6.1';
 window._availableUpdate = null;
 window._updateCheckPromise = null;
 
